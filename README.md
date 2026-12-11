@@ -22,3 +22,31 @@ React, Vite, React Router, Axios, Tailwind CSS
 **Prerequisites:** Node.js 20 or newer, and the backend running on port 8084.
 
 1. Install packages:
+
+   ```
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and set the API address:
+
+   ```
+   VITE_API_URL=http://localhost:8084
+   ```
+
+3. Start the dev server:
+
+   ```
+   npm run dev
+   ```
+
+Open `http://localhost:5173`.
+
+## Build
+
+```
+npm run build
+```
+
+## Notes
+
+The login token is stored in `localStorage`. An axios interceptor adds it to every request and clears the login when the API returns 401.
