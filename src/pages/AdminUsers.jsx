@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { getUser } from '../api'
 
+const inputClass =
+  'w-full rounded-xl bg-slate-950/70 border border-white/15 px-4 py-3 text-white placeholder-slate-500 outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 transition'
+
 export default function AdminUsers() {
   const user = getUser()
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'HOTEL_OWNER' })
@@ -11,8 +14,9 @@ export default function AdminUsers() {
 
   if (!user || user.role !== 'ADMIN') {
     return (
-      <p className="text-gray-600">
-        Only admins can open this page. <Link to="/login" className="text-blue-600 underline">Log in</Link>
+      <p className="text-slate-300">
+        Only admins can open this page.{' '}
+        <Link to="/login" className="font-semibold text-amber-400 hover:underline">Log in</Link>
       </p>
     )
   }
@@ -41,53 +45,79 @@ export default function AdminUsers() {
   }
 
   return (
-    <div className="max-w-md">
-      <h1 className="text-2xl font-bold mb-4">Create user</h1>
+    <div className="max-w-lg mx-auto">
+      <h1 className="text-3xl font-extrabold text-white">Create user</h1>
+      <p className="text-sm text-slate-400 mb-6">
+        Add a hotel owner or another admin. Public sign-up always creates a customer.
+      </p>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow p-4 space-y-3">
-        <input
-          className="w-full border rounded px-3 py-2"
-          placeholder="Full name"
-          value={form.fullName}
-          onChange={(e) => update('fullName', e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          className="w-full border rounded px-3 py-2"
-          placeholder="Email"
-          value={form.email}
-          onChange={(e) => update('email', e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          className="w-full border rounded px-3 py-2"
-          placeholder="Password (8 to 72 characters)"
-          value={form.password}
-          onChange={(e) => update('password', e.target.value)}
-          required
-        />
-        <select
-          className="w-full border rounded px-3 py-2"
-          value={form.role}
-          onChange={(e) => update('role', e.target.value)}
-        >
-          <option value="HOTEL_OWNER">HOTEL_OWNER</option>
-          <option value="ADMIN">ADMIN</option>
-          <option value="CUSTOMER">CUSTOMER</option>
-        </select>
+      <form
+        onSubmit={handleSubmit}
+        className="rounded-2xl bg-slate-900 border border-white/10 p-6 space-y-4"
+      >
+        <div>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Full name</label>
+          <input
+            className={inputClass}
+            placeholder="Full name"
+            value={form.fullName}
+            onChange={(e) => update('fullName', e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Email</label>
+          <input
+            type="email"
+            className={inputClass}
+            placeholder="owner@example.com"
+            value={form.email}
+            onChange={(e) => update('email', e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Password</label>
+          <input
+            type="password"
+            className={inputClass}
+            placeholder="8 to 72 characters"
+            value={form.password}
+            onChange={(e) => update('password', e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Role</label>
+          <select
+            className={inputClass}
+            value={form.role}
+            onChange={(e) => update('role', e.target.value)}
+          >
+            <option value="HOTEL_OWNER">HOTEL_OWNER</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="CUSTOMER">CUSTOMER</option>
+          </select>
+        </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="w-full bg-blue-600 text-white rounded px-3 py-2 disabled:opacity-50"
+          className="w-full rounded-xl bg-amber-400 py-3 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60 transition"
         >
           {saving ? 'Creating...' : 'Create user'}
         </button>
 
-        {message && <p className="text-green-700 text-sm">{message}</p>}
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {message && (
+          <p className="rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-sm px-4 py-3">
+            {message}
+          </p>
+        )}
+        {error && (
+          <p className="rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-sm px-4 py-3">
+            {error}
+          </p>
+        )}
       </form>
     </div>
   )

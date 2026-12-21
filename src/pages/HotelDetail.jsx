@@ -2,6 +2,18 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getUser } from '../api'
 
+const BANNERS = [
+  'from-amber-600/80 to-rose-900',
+  'from-teal-600/80 to-slate-900',
+  'from-indigo-600/80 to-slate-900',
+  'from-fuchsia-600/70 to-slate-900',
+  'from-emerald-600/70 to-slate-900',
+  'from-sky-600/80 to-slate-900',
+]
+
+const inputClass =
+  'block w-full rounded-xl bg-slate-950/70 border border-white/15 px-3 py-2.5 text-white placeholder-slate-500 outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 transition'
+
 export default function HotelDetail() {
   const { id } = useParams()
   const user = getUser()
@@ -114,70 +126,96 @@ export default function HotelDetail() {
     }
   }
 
-  if (loadError) return <p className="text-red-600">{loadError}</p>
-  if (!hotel) return <p>Loading...</p>
+  if (loadError)
+    return (
+      <p className="rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 px-4 py-3">
+        {loadError}
+      </p>
+    )
+  if (!hotel) return <div className="h-64 rounded-3xl bg-slate-900 animate-pulse" />
+
+  const banner = BANNERS[hotel.id % BANNERS.length]
 
   return (
     <div>
-      <Link to="/" className="text-blue-600 underline text-sm">← All hotels</Link>
+      <Link to="/" className="text-sm font-medium text-amber-400 hover:underline">
+        ← All hotels
+      </Link>
 
-      <div className="bg-white rounded-lg shadow p-6 mt-3">
-        <h1 className="text-2xl font-bold">{hotel.name}</h1>
-        <p className="text-gray-600">
-          {hotel.city}
-          {hotel.starRating ? ` · ${hotel.starRating} star` : ''}
-        </p>
-        <p className="text-gray-600">{hotel.address}</p>
-        {hotel.description && <p className="mt-2">{hotel.description}</p>}
-        {hotel.mapsUrl && (
-          <a
-            href={hotel.mapsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-blue-600 underline text-sm inline-block mt-2"
-          >
-            View on map
-          </a>
-        )}
+      {/* Hotel header */}
+      <div
+        className={`relative mt-3 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br ${banner} px-6 py-10 sm:px-10 sm:py-14`}
+      >
+        <span className="absolute -bottom-6 right-6 text-white/10 text-[10rem] font-extrabold leading-none select-none">
+          {hotel.name.charAt(0)}
+        </span>
+        <div className="relative">
+          <span className="inline-block bg-slate-950/60 backdrop-blur text-amber-300 text-xs font-semibold px-3 py-1 rounded-full border border-white/10">
+            {hotel.city}
+          </span>
+          <h1 className="mt-3 text-3xl sm:text-5xl font-extrabold text-white">{hotel.name}</h1>
+          {hotel.starRating ? (
+            <p className="mt-2 text-amber-300">
+              {'★'.repeat(hotel.starRating)}
+              <span className="text-white/30">{'★'.repeat(Math.max(0, 5 - hotel.starRating))}</span>
+            </p>
+          ) : null}
+          <p className="mt-3 text-white/80">{hotel.address}</p>
+          {hotel.description && <p className="mt-3 text-white/80 max-w-2xl">{hotel.description}</p>}
+          {hotel.mapsUrl && (
+            <a
+              href={hotel.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-block mt-4 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 text-sm font-semibold text-white transition"
+            >
+              View on map ↗
+            </a>
+          )}
+        </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-6 mt-6">
-        <h2 className="text-lg font-semibold mb-3">Check availability</h2>
+      {/* Availability */}
+      <div className="mt-6 rounded-2xl bg-slate-900 border border-white/10 p-6">
+        <h2 className="text-xl font-bold text-white">Check availability</h2>
+        <p className="text-sm text-slate-400">Choose your dates to see the rooms that are free.</p>
 
         {!user ? (
-          <p>
+          <p className="mt-4 text-slate-300">
             Please{' '}
-            <Link to="/login" className="text-blue-600 underline">log in</Link>{' '}
+            <Link to="/login" className="font-semibold text-amber-400 hover:underline">
+              log in
+            </Link>{' '}
             to check available rooms.
           </p>
         ) : (
-          <form onSubmit={handleSearch} className="flex flex-wrap gap-3 items-end">
-            <label className="text-sm">
+          <form onSubmit={handleSearch} className="mt-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <label className="text-sm font-medium text-slate-300">
               Check-in
               <input
                 type="date"
-                className="block border rounded px-3 py-2"
+                className={`${inputClass} mt-1.5`}
                 value={checkIn}
                 onChange={(e) => setCheckIn(e.target.value)}
                 required
               />
             </label>
-            <label className="text-sm">
+            <label className="text-sm font-medium text-slate-300">
               Check-out
               <input
                 type="date"
-                className="block border rounded px-3 py-2"
+                className={`${inputClass} mt-1.5`}
                 value={checkOut}
                 onChange={(e) => setCheckOut(e.target.value)}
                 required
               />
             </label>
-            <label className="text-sm">
+            <label className="text-sm font-medium text-slate-300">
               Guests
               <input
                 type="number"
                 min="1"
-                className="block border rounded px-3 py-2 w-24"
+                className={`${inputClass} mt-1.5`}
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
                 required
@@ -186,57 +224,69 @@ export default function HotelDetail() {
             <button
               type="submit"
               disabled={searching}
-              className="bg-blue-600 text-white rounded px-4 py-2 disabled:opacity-50"
+              className="rounded-xl bg-amber-400 px-4 py-2.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60 transition"
             >
               {searching ? 'Checking...' : 'Search'}
             </button>
           </form>
         )}
 
-        {searchError && <p className="text-red-600 text-sm mt-3">{searchError}</p>}
+        {searchError && (
+          <p className="mt-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-sm px-4 py-3">
+            {searchError}
+          </p>
+        )}
 
         {confirmation && (
-          <div className="mt-4 border border-green-300 bg-green-50 rounded p-4">
-            <p className="font-semibold text-green-800">Booking confirmed!</p>
-            <p className="text-sm">
-              Booking #{confirmation.id} · {confirmation.hotelName}, room{' '}
-              {confirmation.roomNumber}
+          <div className="mt-5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-5">
+            <p className="text-lg font-bold text-emerald-300">✓ Booking confirmed!</p>
+            <p className="mt-1 text-sm text-slate-300">
+              Booking #{confirmation.id} · {confirmation.hotelName}, room {confirmation.roomNumber}
             </p>
-            <p className="text-sm">
-              {confirmation.checkInDate} to {confirmation.checkOutDate} (
-              {confirmation.nights} night{confirmation.nights === 1 ? '' : 's'})
+            <p className="text-sm text-slate-300">
+              {confirmation.checkInDate} to {confirmation.checkOutDate} ({confirmation.nights} night
+              {confirmation.nights === 1 ? '' : 's'})
             </p>
-            <p className="text-sm font-semibold">
+            <p className="mt-2 text-lg font-bold text-white">
               Total: ₹{Number(confirmation.totalPrice).toLocaleString()}
             </p>
+            <Link to="/my-bookings" className="inline-block mt-2 text-sm font-semibold text-amber-400 hover:underline">
+              See my bookings →
+            </Link>
           </div>
         )}
 
         {rooms && rooms.length === 0 && (
-          <p className="mt-4 text-gray-600">No rooms are free for these dates.</p>
+          <p className="mt-5 text-slate-400">No rooms are free for these dates. Try different dates.</p>
         )}
 
         {rooms && rooms.length > 0 && (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-5 space-y-3">
             {rooms.map((room) => (
-              <li key={room.id} className="border rounded p-4">
-                <div className="flex justify-between gap-4">
+              <li key={room.id} className="rounded-xl border border-white/10 bg-slate-950/50 p-4">
+                <div className="flex flex-wrap justify-between gap-4">
                   <div>
-                    <p className="font-semibold">
-                      Room {room.roomNumber} · {room.type}
+                    <p className="font-bold text-white">
+                      Room {room.roomNumber}{' '}
+                      <span className="ml-1 text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">
+                        {room.type}
+                      </span>
                     </p>
-                    <p className="text-sm text-gray-600">Sleeps {room.capacity}</p>
-                    {room.description && <p className="text-sm">{room.description}</p>}
+                    <p className="text-sm text-slate-400 mt-1">Sleeps {room.capacity}</p>
+                    {room.description && (
+                      <p className="text-sm text-slate-300 mt-1">{room.description}</p>
+                    )}
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold whitespace-nowrap">
-                      ₹{Number(room.pricePerNight).toLocaleString()} / night
+                    <p className="text-xl font-extrabold text-white whitespace-nowrap">
+                      ₹{Number(room.pricePerNight).toLocaleString()}
+                      <span className="text-sm font-medium text-slate-400"> / night</span>
                     </p>
                     {user?.role === 'CUSTOMER' && (
                       <button
                         onClick={() => handleBook(room)}
                         disabled={bookingBusy}
-                        className="mt-2 bg-green-600 text-white rounded px-4 py-1 disabled:opacity-50"
+                        className="mt-2 rounded-lg bg-amber-400 px-5 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60 transition"
                       >
                         Book
                       </button>
@@ -247,12 +297,12 @@ export default function HotelDetail() {
                 {pendingRoom?.id === room.id && (
                   <form
                     onSubmit={handlePhoneSubmit}
-                    className="mt-3 flex flex-wrap gap-3 items-end border-t pt-3"
+                    className="mt-4 flex flex-wrap gap-3 items-end border-t border-white/10 pt-4"
                   >
-                    <label className="text-sm">
+                    <label className="text-sm font-medium text-slate-300">
                       Your phone number (needed once)
                       <input
-                        className="block border rounded px-3 py-2"
+                        className={`${inputClass} mt-1.5`}
                         placeholder="9876543210"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
@@ -262,7 +312,7 @@ export default function HotelDetail() {
                     <button
                       type="submit"
                       disabled={bookingBusy}
-                      className="bg-green-600 text-white rounded px-4 py-2 disabled:opacity-50"
+                      className="rounded-xl bg-amber-400 px-5 py-2.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60 transition"
                     >
                       Confirm booking
                     </button>
@@ -273,7 +323,11 @@ export default function HotelDetail() {
           </ul>
         )}
 
-        {bookError && <p className="text-red-600 text-sm mt-3">{bookError}</p>}
+        {bookError && (
+          <p className="mt-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-sm px-4 py-3">
+            {bookError}
+          </p>
+        )}
       </div>
     </div>
   )

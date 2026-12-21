@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import api, { saveLogin } from '../api'
 
 function Login({ onLogin }) {
@@ -25,44 +25,55 @@ function Login({ onLogin }) {
     }
   }
 
-  return (
-    <main className="mx-auto max-w-sm px-4 py-12">
-      <h2 className="mb-6 text-2xl font-semibold">Log in</h2>
+  const inputClass =
+    'w-full rounded-xl bg-slate-950/70 border border-white/15 px-4 py-3 text-white placeholder-slate-500 outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-400/20 transition'
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-white p-6 shadow">
+  return (
+    <div className="max-w-sm mx-auto mt-10 rounded-2xl bg-slate-900 border border-white/10 p-8">
+      <h1 className="text-2xl font-extrabold text-white">Log in</h1>
+      <p className="mt-1 text-sm text-slate-400">Welcome back to StaySwift.</p>
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium">Email</label>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Email</label>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border border-gray-300 px-3 py-2"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium">Password</label>
+          <label className="block mb-1.5 text-sm font-medium text-slate-300">Password</label>
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded border border-gray-300 px-3 py-2"
+            className={inputClass}
           />
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded bg-blue-600 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          className="w-full rounded-xl bg-amber-400 py-3 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60 transition"
         >
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-    </main>
+
+      <p className="mt-5 text-sm text-slate-400">
+        New here?{' '}
+        <Link to="/register" className="font-semibold text-amber-400 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </div>
   )
 }
 
