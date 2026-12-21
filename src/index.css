@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+body {
+  margin: 0;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+input, select, textarea {
+  font-family: inherit;
+}
+
+/* Makes the browser's own date pickers and scrollbars dark */
+:root {
+  color-scheme: dark;
+}
